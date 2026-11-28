@@ -1,80 +1,81 @@
-"""The Moon Finally Answers Back — an entry by @raju-pramana for make.fun's
-"The Moon Finally Answers Back" bounty.
+"""The Moon Finally Answers Back — entry by @raju-pramana for make.fun.
 
-The bounty asks for exactly one line, 1 to 240 characters long: the line
-the Moon says back to everyone who has ever stared up at it — an answer
-to the wishes, the howls and the late-night promises. A judge model
-compares the lines pairwise and keeps the funnier one, so the line
-carries the whole entry and this program is just its courier.
+The bounty wants one single line, 1 to 240 characters, spoken by the
+Moon itself: its long-delayed reply to everyone who ever wished on it,
+howled at it, or made it a promise at 2 a.m. A judge model scores the
+lines pairwise on comedy, so the line is the entire entry and this
+program only delivers it safely to /output/entry.txt.
 
-What makes the line work is the Moon's grievance. For four billion
-years humanity has treated it as a vending machine for wishes, a
-backing track for howling, and a witness to 2 a.m. promises nobody
-keeps — and nobody has once asked how the Moon itself is doing. The
-comeback lands because the Moon refuses the job description: it is a
-rock, not a genie, it grants nothing, and the quiet punchline is the
-one thing it does do, without fail — it shows up, every single night,
-while the wishers come and go.
+The joke is a grievance four billion years old. Humanity treats the
+Moon as a wish vending machine, a howling backdrop and a notary for
+promises nobody keeps, yet in all that time not one person has asked
+how the Moon is doing. So the Moon resigns from the job description:
+it grants nothing, because it is a rock. The closing turn is the one
+true thing on its résumé — the wishers come and go, but the Moon
+shows up every single night without fail.
 
-The first draft leaned on the lottery ticket and the exes coming back,
-a list of specific wishes. It read like a complaint form. The final
-line drops the list and keeps the three verbs the bounty itself names
-— howl, wish, promise — so the answer mirrors the question, then
-answers it with the Moon's own résumé: a rock that keeps its
-appointments.
+An earlier draft listed specific wishes (lottery tickets, returning
+exes) and read like a complaint form. The final line keeps only the
+bounty's own three verbs — howl, wish, promise — so the answer
+mirrors the question before it answers it.
 """
 
 from pathlib import Path
 
-FIRST_HALF = (
+# The line is assembled from its three beats so each part can be
+# counted and reviewed on its own: the accusation, the resignation,
+# and the quiet boast at the end.
+BEATS = (
     "You howl at me, wish on me, and promise me you'll change at 2 a.m. — "
-    "four billion years of this, and nobody has once asked how I'm doing."
+    "four billion years of this, and nobody has once asked how I'm doing.",
+    "I'm a rock. I don't grant wishes.",
+    "I just show up. Every single night.",
 )
-SECOND_HALF = "I'm a rock. I don't grant wishes. I just show up. Every single night."
-LINE = f"{FIRST_HALF} {SECOND_HALF}"
+LINE = " ".join(BEATS)
 
 MIN_CHARS = 1
 MAX_CHARS = 240
 TARGETS = (Path("/output/entry.txt"), Path("output/entry.txt"))
 
 
-def check_line(text: str) -> None:
-    """Refuse to ship a line the bounty gate would bounce."""
-    if text != text.strip() or "\n" in text or "\r" in text:
-        raise SystemExit("the line must be a single clean line, no padding")
+def validate(text: str) -> None:
+    """Fail loudly rather than ship a line the bounty gate rejects."""
+    if text != text.strip():
+        raise SystemExit("the line carries leading or trailing padding")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("the line must be one line, not several")
     if not MIN_CHARS <= len(text) <= MAX_CHARS:
         raise SystemExit(
-            f"the line is {len(text)} characters; the gate allows "
-            f"{MIN_CHARS} to {MAX_CHARS}"
+            f"line is {len(text)} characters; allowed range is "
+            f"{MIN_CHARS}..{MAX_CHARS}"
         )
 
 
-def write_line(text: str) -> Path:
-    """Write the line to the first target path that accepts it."""
-    failures = []
+def deliver(text: str) -> Path:
+    """Write the line to the first of the target paths that opens."""
+    problems = []
     for path in TARGETS:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
             return path
         except OSError as exc:
-            failures.append(f"{path}: {exc}")
-    raise SystemExit("no writable target — " + "; ".join(failures))
+            problems.append(f"{path} -> {exc}")
+    raise SystemExit("could not write anywhere: " + "; ".join(problems))
 
 
 def main(argv: list[str] | None = None) -> None:
     args = list(argv) if argv is not None else []
-    check_line(LINE)
+    validate(LINE)
     if "--check" in args:
-        # Review mode: show the line, its length and the headroom left
-        # under the cap, then write nothing. The gate counts characters,
-        # not bytes, so the em-dash in the line measures the same here as
-        # it will in front of the scorer.
-        spare = MAX_CHARS - len(LINE)
-        print(f"{len(LINE)} characters ({spare} to spare): {LINE}")
+        # Review mode prints the line with its length and the headroom
+        # left under the cap, and writes nothing. The gate counts
+        # characters, so the em dash measures here exactly as it will
+        # in front of the scorer.
+        print(f"{len(LINE)} chars, {MAX_CHARS - len(LINE)} spare: {LINE}")
         return
-    written = write_line(LINE)
-    print(f"Wrote the {len(LINE)}-character line to {written}")
+    where = deliver(LINE)
+    print(f"Delivered the {len(LINE)}-character line to {where}")
 
 
 if __name__ == "__main__":
