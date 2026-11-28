@@ -44,6 +44,11 @@ def validate(text: str) -> None:
         raise SystemExit("the line carries leading or trailing padding")
     if "\n" in text or "\r" in text:
         raise SystemExit("the line must be one line, not several")
+    if "  " in text:
+        # The beats are joined with single spaces; a double space means
+        # a beat drifted and the shipped text is no longer the reviewed
+        # text, so treat it as a defect, not a cosmetic detail.
+        raise SystemExit("the line contains a double space — a beat drifted")
     if not MIN_CHARS <= len(text) <= MAX_CHARS:
         raise SystemExit(
             f"line is {len(text)} characters; allowed range is "

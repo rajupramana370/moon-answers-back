@@ -10,6 +10,10 @@
 
 The comeback works because the Moon refuses the job humanity assigned it. For four billion years it has been used as a vending machine for wishes, a backing track for howling and a witness to promises nobody keeps — and nobody has once asked how the Moon itself is doing. The line answers with the bounty's own three verbs, howl, wish and promise, so it mirrors the question exactly, then closes on the one thing the Moon genuinely does: it shows up, every single night, while the wishers come and go. The line runs 207 of the 240 characters allowed; `python3 main.py --check` prints it with its count and headroom so a human can review it before it ships.
 
+## The three beats
+
+The line is built in the program from three beats, so each can be counted on its own: the accusation (*you howl at me, wish on me, and promise me you'll change at 2 a.m. — four billion years of this, and nobody has once asked how I'm doing*), the resignation (*I'm a rock. I don't grant wishes.*), and the quiet boast the whole line lands on (*I just show up. Every single night.*). The validator also refuses a double space, so the shipped text is always exactly the reviewed text.
+
 ## Run it
 
 ```sh
